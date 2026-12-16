@@ -1397,6 +1397,8 @@ Repo Avatar
 - **contracts:** Compare lifecycle model outcomes
 - **changelog:** Update changelog [skip ci]
 - **changelog:** Update changelog [skip ci]
+- **changelog:** Update changelog [skip ci]
+- **contracts:** Cover oracle and token issue edge cases
 
 ### Deprecated
 
