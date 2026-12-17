@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Asset detail panel (#384–#386): bounded historical price chart with
+ * Asset detail panel (#384–#387): bounded historical price chart with
  * explicit quote currency / interval / source and visible gaps, recent
  * account-scoped swap activity with explicit loading and failure states, and
  * a downloadable receipt for confirmed swaps only.
@@ -10,6 +10,7 @@
 import type { PriceSeries } from '@/lib/swap/priceHistory';
 import type { SwapActivityEntry } from '@/lib/swap/swapActivity';
 import { buildSwapReceipt, downloadSwapReceipt } from '@/lib/swap/swapReceipt';
+import type { ExecutionQualityReport } from '@/lib/swap/executionQuality';
 
 export type SwapActivityState =
   | { status: 'loading' }
@@ -21,6 +22,8 @@ interface AssetDetailPanelProps {
   activity: SwapActivityState;
   /** Network label receipts are issued for, e.g. "Stellar Public Network". */
   network: string;
+  /** Post-trade execution quality reports (#387), keyed by operation id. */
+  executionReports?: Record<string, ExecutionQualityReport>;
 }
 
 const CHART_WIDTH = 640;
@@ -51,7 +54,7 @@ function chartSegments(series: PriceSeries): string[] {
   return segments;
 }
 
-export default function AssetDetailPanel({ series, activity, network }: AssetDetailPanelProps) {
+export default function AssetDetailPanel({ series, activity, network, executionReports }: AssetDetailPanelProps) {
   const segments = chartSegments(series);
   return (
     <section aria-label={`${series.asset} detail`} className="space-y-6">
@@ -103,6 +106,16 @@ export default function AssetDetailPanel({ series, activity, network }: AssetDet
                 <span className="text-gray-500">{entry.ledgerTime}</span>
                 <span className="font-mono text-xs text-gray-500">{entry.transactionHash}</span>
                 <span>{entry.finality}</span>
+                {executionReports?.[entry.operationId] && (
+                  <span className="text-gray-500">
+                    execution: {executionReports[entry.operationId].outcome} (
+                    {executionReports[entry.operationId].provenance}
+                    {executionReports[entry.operationId].receivedDifferenceBps !== null
+                      ? `, ${executionReports[entry.operationId].receivedDifferenceBps} bps vs quote`
+                      : ''}
+                    )
+                  </span>
+                )}
                 {entry.finality === 'confirmed' && (
                   <button
                     type="button"

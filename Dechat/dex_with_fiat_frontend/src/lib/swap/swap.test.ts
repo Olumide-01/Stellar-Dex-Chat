@@ -160,3 +160,98 @@ describe('swap receipts (#386)', () => {
     expect(() => buildSwapReceipt(pending, 'Stellar Public Network')).toThrow(/pending/);
   });
 });
+
+import {
+  buildExecutionQualityReport,
+  renderExecutionQualityText,
+  stroopsToXlm,
+  type QuoteSnapshot,
+} from './executionQuality';
+
+describe('post-trade execution quality (#387)', () => {
+  const entry = decodeSwapOperation(swapRecord, ACCOUNT)!; // sent 100 XLM, received 31.5 USDC
+  const quote: QuoteSnapshot = {
+    quoteId: 'quote-1',
+    quotedAt: '2026-03-10T11:59:00.000Z',
+    source: 'horizon-paths',
+    sent: { amount: '100.0000000', asset: 'XLM' },
+    received: { amount: '31.0000000', asset: `USDC:${ISSUER}` },
+    fee: { amount: '0.0001000', asset: 'XLM' },
+  };
+
+  it('reports favorable execution with exact differences and complete provenance', () => {
+    const report = buildExecutionQualityReport(quote, { entry, feeChargedStroops: '100' });
+    expect(report.provenance).toBe('complete');
+    expect(report.outcome).toBe('favorable');
+    expect(report.quote).toEqual({
+      quoteId: 'quote-1',
+      quotedAt: '2026-03-10T11:59:00.000Z',
+      source: 'horizon-paths',
+    });
+    expect(report.ledger?.transactionHash).toBe('abc123def456');
+    expect(report.sent?.difference).toBe('0');
+    expect(report.received?.difference).toBe('0.5');
+    expect(report.fee).toMatchObject({ quoted: '0.0001000', actual: '0.00001', difference: '-0.00009' });
+    // 0.5 / 31 * 10_000 = 161.2903… bps
+    expect(report.receivedDifferenceBps).toBe('161.29');
+    expect(report.missing).toEqual([]);
+    expect(renderExecutionQualityText(report)).toContain('Outcome: favorable');
+  });
+
+  it('reports adverse execution when less is received and more fee is charged', () => {
+    const adverseQuote = {
+      ...quote,
+      received: { amount: '32.0000000', asset: `USDC:${ISSUER}` },
+    };
+    const report = buildExecutionQualityReport(adverseQuote, {
+      entry,
+      feeChargedStroops: '2000',
+    });
+    expect(report.provenance).toBe('complete');
+    expect(report.outcome).toBe('adverse');
+    expect(report.received?.difference).toBe('-0.5');
+    expect(report.fee?.difference).toBe('0.0001');
+    expect(report.receivedDifferenceBps).toBe('-156.25');
+  });
+
+  it('labels incomplete execution data as partial and names the gaps', () => {
+    const noFeeQuote = { ...quote, fee: null };
+    delete (noFeeQuote as Partial<QuoteSnapshot>).source;
+    const report = buildExecutionQualityReport(noFeeQuote, { entry });
+    expect(report.provenance).toBe('partial');
+    expect(report.fee).toBeNull();
+    expect(report.received?.difference).toBe('0.5');
+    expect(report.missing).toContain('quoted fee not recorded in quote snapshot');
+    expect(report.missing).toContain('quote source not recorded');
+    expect(renderExecutionQualityText(report)).toContain('Provenance: partial');
+  });
+
+  it('is unavailable without a quote or a confirmed ledger operation', () => {
+    expect(buildExecutionQualityReport(null, { entry }).provenance).toBe('unavailable');
+    const pendingRecord = { ...swapRecord };
+    delete pendingRecord.transaction_successful;
+    const pending = decodeSwapOperation(pendingRecord, ACCOUNT)!;
+    const report = buildExecutionQualityReport(quote, { entry: pending });
+    expect(report.provenance).toBe('unavailable');
+    expect(report.outcome).toBe('unknown');
+    expect(report.ledger).toBeNull();
+    expect(report.missing.join(' ')).toMatch(/not confirmed/);
+  });
+
+  it('refuses to compare mismatched assets and converts stroops exactly', () => {
+    const mismatched = {
+      ...quote,
+      received: { amount: '31.0000000', asset: `EURC:${ISSUER}` },
+    };
+    const report = buildExecutionQualityReport(mismatched, {
+      entry,
+      feeChargedStroops: '100',
+    });
+    expect(report.received).toBeNull();
+    expect(report.provenance).toBe('partial');
+    expect(report.missing.join(' ')).toMatch(/asset mismatch/);
+    expect(stroopsToXlm('10000000')).toBe('1');
+    expect(stroopsToXlm('1')).toBe('0.0000001');
+    expect(stroopsToXlm('not-a-number')).toBeNull();
+  });
+});
