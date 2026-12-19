@@ -38,3 +38,39 @@ Focused automated coverage verifies:
 - Corridor-specific success cases, including weekend handling.
 - Calendar-data failure cases, confirming the unavailable state is shown and
   no false promise is rendered.
+
+## Payout fee breakdown
+
+Wherever the underlying quote provides fee components, the payout confirmation
+step presents each fee source separately instead of collapsing them into a
+single opaque number.
+
+### User-visible behavior
+
+- Platform, FX, provider, and network fees are each shown as their own line
+  item when the quote supplies that component.
+- The displayed total reconciles exactly to the quote total; the breakdown is
+  derived from the quote values (including rounding) rather than recomputed
+  independently.
+- When a fee component is not provided by the quote, it is labeled as
+  unavailable (for example, "Not provided") rather than being assumed to be
+  zero.
+- The breakdown is only shown for quotes that carry per-source fee data; quotes
+  without it continue to display the total as before.
+
+### Operator configuration
+
+- No additional configuration is required. Fee components are read from the
+  quote returned by the supported provider; ensure the provider quote response
+  includes the per-source fee fields for the corridors you support.
+- If a provider omits a fee component, the UI surfaces it as unavailable rather
+  than inferring a value.
+
+### Tests
+
+Focused automated coverage verifies:
+
+- Rounding behavior so the displayed breakdown total reconciles exactly to the
+  quote total.
+- Missing fee components are labeled as unavailable rather than treated as
+  zero.
