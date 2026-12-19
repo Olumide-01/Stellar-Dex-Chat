@@ -112,3 +112,39 @@ Focused automated coverage verifies:
   submitted.
 - Selection changes during an in-flight quote, confirming the stale response is
   discarded and dependent beneficiary fields and quote state are invalidated.
+
+## Beneficiary nicknames
+
+Users can assign a private nickname to a verified beneficiary. Nicknames are
+user-managed labels only and never change the provider-held identity data.
+
+### User-visible behavior
+
+- A nickname is clearly distinguished from provider-verified fields (for
+  example, beneficiary name, account number, IBAN, or wallet address). It is
+  presented as a user-managed label, not as verified identity data.
+- Nicknames are bounded in length; input beyond the maximum length is rejected
+  with a clear validation message.
+- Nicknames can be edited and deleted by the user at any time.
+- Nicknames are scoped to the wallet/account that created them. Changing the
+  active wallet or account does not expose nicknames from another scope, and
+  nicknames are not shared across scopes.
+- Nicknames are stored with the existing privacy controls applied to
+  user-managed beneficiary data; they are never sent to the provider as
+  identity data.
+
+### Operator configuration
+
+- No additional configuration is required. Nicknames are stored using the
+  existing privacy controls for user-managed beneficiary data.
+- Provider-held beneficiary identity fields remain the source of truth for
+  verification and payout; nicknames are display-only labels.
+
+### Tests
+
+Focused automated coverage verifies:
+
+- Corridor-specific success and failure cases for assigning a nickname.
+- Editing and deleting a nickname.
+- Wallet/account scope changes, confirming nicknames are isolated per scope
+  and do not leak across scopes.
