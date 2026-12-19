@@ -55,5 +55,15 @@
     "paystack_secret_key": "PREVIEW_PLACEHOLDER_NOT_A_REAL_KEY",
     "payout_provider": "paystack",
     "note": "These are placeholder strings, not real API credentials. The payout provider stub returns a fixed success response in preview mode."
+  },
+  "payout_methods": {
+    "note": "Synthetic corridor-to-payout-method eligibility map for issue #398. Only methods listed for a corridor are selectable in the payout-method selector; unsupported methods cannot be submitted. All values are fabricated for preview/test use only.",
+    "corridors": {
+      "NGN": ["bank_transfer", "mobile_money"],
+      "KES": ["mobile_money"],
+      "GHS": ["mobile_money", "bank_transfer"],
+      "USD": ["bank_transfer"]
+    },
+    "default_method": "bank_transfer"
   }
 }

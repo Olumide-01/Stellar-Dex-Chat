@@ -74,3 +74,41 @@ Focused automated coverage verifies:
   quote total.
 - Missing fee components are labeled as unavailable rather than treated as
   zero.
+
+## Payout-method selector
+
+The payout step lets the user choose among the payout methods that are actually
+enabled for the selected destination corridor.
+
+### User-visible behavior
+
+- Only payout methods enabled for the selected destination corridor are offered
+  in the selector; methods unsupported for that corridor are not shown.
+- Changing the payout method invalidates dependent beneficiary fields (for
+  example, account number, IBAN, or wallet address) and clears any existing
+  quote state, so stale data from the previous method is never reused.
+- Submission is blocked when the selected payout method is not supported for the
+  corridor, with a clear validation message instead of sending an unsupported
+  request.
+- If the payout method changes while a quote request is in flight, the in-flight
+  response is discarded and the quote is re-requested for the newly selected
+  method.
+
+### Operator configuration
+
+- Payout-method availability is driven by the supported provider's corridor
+  configuration. Ensure the provider exposes the enabled payout methods per
+  destination corridor for the corridors you support.
+- No additional frontend configuration is required; the selector reflects the
+  provider's enabled methods for the selected corridor.
+
+### Tests
+
+Focused automated coverage verifies:
+
+- Corridor-specific success cases, where only the enabled payout methods are
+  offered.
+- Corridor-specific failure cases, where an unsupported method cannot be
+  submitted.
+- Selection changes during an in-flight quote, confirming the stale response is
+  discarded and dependent beneficiary fields and quote state are invalidated.

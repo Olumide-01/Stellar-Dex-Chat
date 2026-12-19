@@ -179,3 +179,34 @@ cargo test -p <contract-crate> pause_recovery_drill
 
 The drill is deterministic and safe to re-run; it uses only synthetic/public test identifiers and
 never real user data or credentials.
+
+## Payout-method selector fixtures
+
+Payout methods are corridor-scoped: the selector only offers methods enabled for the selected
+destination corridor, and the quote/beneficiary state is tied to the chosen method.
+
+### Corridor eligibility
+
+- Fixtures define at least two corridors with different enabled payout-method sets (e.g. one
+  corridor supporting `bank_transfer` + `cash_pickup`, another supporting only `bank_transfer`)
+  so that corridor-specific filtering is detectable.
+- A method enabled for corridor A must not be selectable when corridor B is selected.
+- Unsupported methods must be rejected at submission time even if a stale selection is present.
+
+### Selection changes and in-flight quotes
+
+- Changing the payout method invalidates dependent beneficiary fields (e.g. bank account,
+  pickup location) and clears any cached quote state.
+- Fixtures cover changing the payout method while a quote request is in flight: the stale quote
+  response must be discarded and must not populate the form for the newly selected method.
+- Fixtures cover the failure path where the selected method is unsupported for the corridor and
+  submission is blocked with a user-visible error.
+
+### Running the payout-method fixtures
+
+```bash
+pnpm test:unit -- payout-method
+```
+
+Payout-method fixtures are deterministic and synthetic: they use only public test addresses,
+corridor identifiers, and method enums, never real user data or credentials.
