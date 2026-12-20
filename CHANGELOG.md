@@ -478,6 +478,8 @@ Repo Avatar
 - **contracts:** Bind multisig approvals to immutable proposal policy snapshot
 - Expire and archive stale multisig proposals safely
 - **i18n:** Localize transaction-critical content
+- **notifications:** Payout digest, delivery metrics, accessible preferences and push status
+- **api-client:** Idempotency, stable cursors, rate-limit metadata, scoped credentials (#468-#471)
 - **notifications:** Deduplicate notifications across delivery channels
 - **notifications:** Add per-event notification preferences
 - **workspace:** Track provider quota consumption by workspace
@@ -488,6 +490,34 @@ Repo Avatar
 - **batch:** Make each payout batch row independently idempotent
 - **workspace:** Add workspace-level payout policy limits
 - **beneficiary:** Format beneficiary account identifiers by market
+- **payout:** Explain weekend and public-holiday payout delays
+- **notifications:** Validate notification deep links against route policy
+- **corridor:** Generate corridor-specific bank transfer instructions
+- **payout:** Invalidate payout quotes when beneficiary details change
+- **api:** Versioned consumer package, schema validation, deprecation metadata, correlation IDs (#464-#467)
+- **assets:** Historical price charts, swap activity, and receipts (#384-#386)
+- **assets:** Post-trade execution quality reporting
+- **webhooks:** Outbound payout lifecycle webhooks with signed at-least-once delivery
+- **notifications:** Email privacy, provider adapter, verification, unsubscribe (#452-#455)
+- Notification history, read-state sync, policy matrix, generated payout client (#460-#463)
+- **integrations:** Environment.ts (#484-#487)
+- **integrations:** Diagnostics.ts (#484-#487)
+- **integrations:** Integrations.test.ts (#484-#487)
+- **integrations:** Client.mjs (#484-#487)
+- **integrations:** Webhook.mjs (#484-#487)
+- **integrations:** README.md (#484-#487)
+- **integrations:** CLIENT_MIGRATION_GUIDE.md (#484-#487)
+- **integrations:** INTEGRATION_STARTER_KIT.md (#484-#487)
+- **integrations:** Docs/WEBHOOKS_AND_SANDBOX.md
+- **integrations:** Dechat/dex_with_fiat_frontend/src/lib/integrations/sandboxPayout.test.ts
+- **integrations:** Dechat/dex_with_fiat_frontend/src/lib/integrations/webhookConsole.test.ts
+- **integrations:** Dechat/dex_with_fiat_frontend/src/lib/integrations/sandboxPayout.ts
+- **integrations:** Dechat/dex_with_fiat_frontend/src/lib/integrations/webhookConsole.ts
+- **integrations:** Dechat/dex_with_fiat_frontend/src/components/integrations/WebhookSubscriptionConsole.tsx
+- **integrations:** Dechat/dex_with_fiat_frontend/src/app/api/integrations/sandbox/payouts/route.ts
+- **integrations:** Dechat/dex_with_fiat_frontend/src/app/api/integrations/webhooks/route.ts
+- **integrations:** Dechat/dex_with_fiat_frontend/src/app/api/integrations/webhooks/deliveries/route.ts
+- **payout:** Sandbox scenarios, resettable dataset, contract explorer, integration example
 
 ### Fixed
 
@@ -1416,6 +1446,7 @@ Repo Avatar
 - **changelog:** Update changelog [skip ci]
 - Bring in shared test infrastructure stubs from #448
 - **changelog:** Update changelog [skip ci]
+- **changelog:** Update changelog [skip ci]
 
 ### Deprecated
 
@@ -1446,6 +1477,9 @@ Update StellarFiatModal.tsx
 - Merge pull request #1543 from Gbangbolaoluwagbemiga/fix/issues-1490-1497-1504-1528
 
 fix(frontend): replace deprecated Sentry disableLogger option
+- Merge pull request #498 from princestevealo/feat/api-versioning-464-467
+
+feat(api): versioned consumer package, schema validation, deprecation metadata, correlation IDs (#464-#467)
 
 ### Removed
 
