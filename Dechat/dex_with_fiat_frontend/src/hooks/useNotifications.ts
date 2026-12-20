@@ -127,7 +127,7 @@ class NotificationStore {
       n.id === id ? { ...n, read: true } : n,
     );
     this.emit();
-    dispatchNotificationTelemetry('notification_marked_read', { id });
+    dispatchNotificationTelemetry('notification_marked_read');
   }
 
   markAllAsRead() {
