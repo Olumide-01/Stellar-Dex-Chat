@@ -482,6 +482,12 @@ Repo Avatar
 - **notifications:** Add per-event notification preferences
 - **workspace:** Track provider quota consumption by workspace
 - **workspace:** Bound concurrent payout submissions per workspace
+- **notifications:** Add bounded retries and dead-letter handling
+- **workspace:** Add expiring workspace member invitations
+- **batch:** Detect duplicate rows in payout batch previews
+- **batch:** Make each payout batch row independently idempotent
+- **workspace:** Add workspace-level payout policy limits
+- **beneficiary:** Format beneficiary account identifiers by market
 
 ### Fixed
 
@@ -1409,6 +1415,7 @@ Repo Avatar
 - **contracts:** Cover oracle and token issue edge cases
 - **changelog:** Update changelog [skip ci]
 - Bring in shared test infrastructure stubs from #448
+- **changelog:** Update changelog [skip ci]
 
 ### Deprecated
 
