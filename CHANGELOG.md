@@ -478,6 +478,10 @@ Repo Avatar
 - **contracts:** Bind multisig approvals to immutable proposal policy snapshot
 - Expire and archive stale multisig proposals safely
 - **i18n:** Localize transaction-critical content
+- **notifications:** Deduplicate notifications across delivery channels
+- **notifications:** Add per-event notification preferences
+- **workspace:** Track provider quota consumption by workspace
+- **workspace:** Bound concurrent payout submissions per workspace
 
 ### Fixed
 
@@ -1017,6 +1021,10 @@ Repo Avatar
 - #200 Partition client caches by wallet, network, and schema version
 - #204 Enforce account-scoped privacy for chat search and export
 - **a11y:** Cover failure summary and prefers-contrast
+- #396 Show settlement-window estimates before payout confirmation
+- #397 Break down payout fees by source
+- #398 Add a payout-method selector for eligible corridors
+- #399 Support user-managed beneficiary nicknames
 
 ### Changed
 
@@ -1399,6 +1407,8 @@ Repo Avatar
 - **changelog:** Update changelog [skip ci]
 - **changelog:** Update changelog [skip ci]
 - **contracts:** Cover oracle and token issue edge cases
+- **changelog:** Update changelog [skip ci]
+- Bring in shared test infrastructure stubs from #448
 
 ### Deprecated
 
